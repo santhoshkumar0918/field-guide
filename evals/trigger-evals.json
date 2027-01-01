@@ -1,0 +1,122 @@
+[
+  {
+    "id": "trig-01",
+    "prompt": "Turn this cloned Rust Raft repository into a local interactive Next.js learning studio so I can understand leader election and log compaction from first principles.",
+    "should_trigger": true,
+    "reason": "Explicit request to turn a codebase into a local interactive Next.js learning studio."
+  },
+  {
+    "id": "trig-02",
+    "prompt": "I pasted a 45-minute lecture transcript on attention mechanisms and KV caching. Build a Distill-style interactive study guide with sliders and diagrams.",
+    "should_trigger": true,
+    "reason": "Turns a lecture transcript into an interactive Distill-style learning studio."
+  },
+  {
+    "id": "trig-03",
+    "prompt": "Use the FlashAttention-2 paper notes in docs/notes.md to create a local Field Guide web app with an SRAM tiling simulator and glossary drawer.",
+    "should_trigger": true,
+    "reason": "Transforms paper notes into a Field Guide studio with interactive lab and glossary."
+  },
+  {
+    "id": "trig-04",
+    "prompt": "We have been debugging zero-knowledge SNARK constraints for an hour in this chat. Synthesize everything we discussed into a structured 3-lesson interactive curriculum.",
+    "should_trigger": true,
+    "reason": "Turns conversation history and doubts into a multi-lesson interactive curriculum."
+  },
+  {
+    "id": "trig-05",
+    "prompt": "Add Lesson 04 on speculative decoding to my existing ../_llm-field-guide studio, register it, and add the new glossary terms.",
+    "should_trigger": true,
+    "reason": "Incremental Lesson N+1 append to an existing Field Guide studio."
+  },
+  {
+    "id": "trig-06",
+    "prompt": "I'm onboarding onto a large Go distributed queue codebase. Plan an interactive visual walkthrough app outside the repo so new hires can play with backpressure and retries.",
+    "should_trigger": true,
+    "reason": "Repo onboarding via a standalone interactive walkthrough studio."
+  },
+  {
+    "id": "trig-07",
+    "prompt": "Build an interactive Stripe Press-style learning guide for PostgreSQL MVCC and vacuuming using the official docs.",
+    "should_trigger": true,
+    "reason": "Requests a Stripe Press-style interactive learning guide from technical docs."
+  },
+  {
+    "id": "trig-08",
+    "prompt": "Take my YouTube transcript of a compilers lecture on SSA form and register allocation and generate a local Next.js learning studio with Socratic quizzes.",
+    "should_trigger": true,
+    "reason": "YouTube transcript to Next.js learning studio with Socratic checkpoints."
+  },
+  {
+    "id": "trig-09",
+    "prompt": "We just shipped PR #42 adding WAL checkpointing. Append a new lesson to ~/learning/storage-field-guide explaining the new state transitions.",
+    "should_trigger": true,
+    "reason": "Post-PR incremental lesson append to an existing Field Guide studio."
+  },
+  {
+    "id": "trig-10",
+    "prompt": "Create a zero-backend interactive study studio for elliptic-curve pairings with Mermaid diagrams, line-by-line equation annotations, and interactive toy labs.",
+    "should_trigger": true,
+    "reason": "Explicitly asks for a zero-backend study studio matching Field Guide beats."
+  },
+  {
+    "id": "non-trig-01",
+    "prompt": "Summarize this research paper in 5 bullet points right here in chat.",
+    "should_trigger": false,
+    "reason": "Quick plain-text summary; does not want a Next.js learning studio."
+  },
+  {
+    "id": "non-trig-02",
+    "prompt": "Fix the failing unit test in src/auth/session.test.ts and run vitest.",
+    "should_trigger": false,
+    "reason": "Standard debugging and unit-test repair task."
+  },
+  {
+    "id": "non-trig-03",
+    "prompt": "Build a production SaaS landing page with Stripe checkout, Supabase auth, and a pricing table.",
+    "should_trigger": false,
+    "reason": "Production SaaS application with backend/billing, explicitly out of scope."
+  },
+  {
+    "id": "non-trig-04",
+    "prompt": "What is the time complexity of binary search in a sorted array?",
+    "should_trigger": false,
+    "reason": "Plain Q&A question."
+  },
+  {
+    "id": "non-trig-05",
+    "prompt": "Refactor src/utils/parser.ts to eliminate duplicate regex helpers.",
+    "should_trigger": false,
+    "reason": "Direct code refactoring in an application repo."
+  },
+  {
+    "id": "non-trig-06",
+    "prompt": "Write a SQL migration adding an index on orders(customer_id, created_at).",
+    "should_trigger": false,
+    "reason": "Database schema task unrelated to building a learning studio."
+  },
+  {
+    "id": "non-trig-07",
+    "prompt": "Explain what line 48 of src/server.ts does in two sentences.",
+    "should_trigger": false,
+    "reason": "Brief inline explanation, not an interactive studio."
+  },
+  {
+    "id": "non-trig-08",
+    "prompt": "Set up a GitHub Actions workflow to deploy my Next.js app to Vercel on push to main.",
+    "should_trigger": false,
+    "reason": "CI/CD deployment setup."
+  },
+  {
+    "id": "non-trig-09",
+    "prompt": "Convert this JSON schema into Zod validators and export TypeScript types.",
+    "should_trigger": false,
+    "reason": "Routine TypeScript code generation."
+  },
+  {
+    "id": "non-trig-10",
+    "prompt": "Review my pull request diff for race conditions and N+1 queries.",
+    "should_trigger": false,
+    "reason": "Code review request."
+  }
+]
