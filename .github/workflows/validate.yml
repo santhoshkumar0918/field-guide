@@ -1,0 +1,32 @@
+name: Validate Skill
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Skill & Scripts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "lts/*"
+
+      - name: Run zero-dependency skill validator
+        run: node scripts/validate-skill.mjs
+
+      - name: Check bash syntax on studio auditor
+        run: bash -n skills/field-guide/scripts/check-studio.sh
+
+      - name: Lint shell scripts with ShellCheck
+        run: shellcheck skills/field-guide/scripts/check-studio.sh
