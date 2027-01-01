@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="fg-title fg-desc">
+  <title id="fg-title">Field Guide</title>
+  <desc id="fg-desc">Turn any codebase, lecture, or paper into an interactive local learning studio.</desc>
+
+  <!-- Light-framed warm archival paper card for light and dark GitHub themes -->
+  <rect x="0.5" y="0.5" width="1199" height="299" rx="16" fill="#FAF9F6" stroke="#E5E2D9" stroke-width="1"/>
+
+  <!-- Subtle architectural grid rule -->
+  <line x1="72" y1="64" x2="1128" y2="64" stroke="#E5E2D9" stroke-width="1"/>
+  <line x1="72" y1="236" x2="1128" y2="236" stroke="#E5E2D9" stroke-width="1"/>
+
+  <!-- Minimal geometric compass / open folio mark -->
+  <g transform="translate(88, 108)">
+    <rect x="0" y="0" width="84" height="84" rx="14" fill="#F2F0EA" stroke="#E5E2D9" stroke-width="1.25"/>
+    <!-- Open book pages -->
+    <path d="M18 24 C28 20, 38 22, 42 26 C46 22, 56 20, 66 24 L66 60 C56 56, 46 58, 42 62 C38 58, 28 56, 18 60 Z"
+          fill="#FAF9F6" stroke="#141413" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="42" y1="26" x2="42" y2="62" stroke="#141413" stroke-width="1.75"/>
+    <!-- Compass needle / interactive vector accent -->
+    <polygon points="42,14 48,34 42,30 36,34" fill="#1D4ED8"/>
+    <circle cx="42" cy="42" r="3" fill="#059669"/>
+  </g>
+
+  <!-- Title & subtitle -->
+  <text x="200" y="142" fill="#141413" font-family="Georgia, 'Times New Roman', serif" font-size="54" font-weight="600" letter-spacing="-0.02em">
+    Field Guide
+  </text>
+  <text x="202" y="182" fill="#57534E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="21" font-weight="400">
+    Turn any codebase, lecture, or paper into an interactive local learning studio.
+  </text>
+
+  <!-- Metadata strip -->
+  <g transform="translate(72, 263)">
+    <circle cx="5" cy="-4" r="4" fill="#1D4ED8"/>
+    <text x="18" y="0" fill="#57534E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" letter-spacing="0.04em">
+      agentskills.io · v0.1.0 · Zero Backend · Next.js App Router
+    </text>
+  </g>
+</svg>

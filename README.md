@@ -1,0 +1,138 @@
+<p align="center">
+  <img src="docs/media/banner.svg" alt="Field Guide — Turn any codebase, lecture, or paper into an interactive local learning studio" width="100%" />
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1D4ED8.svg?style=flat-square" alt="MIT License" /></a>
+  <a href="https://github.com/santhoshkumar0918/field-guide/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/santhoshkumar0918/field-guide/validate.yml?branch=main&label=Validate&style=flat-square" alt="Validate CI" /></a>
+  <a href="https://agentskills.io"><img src="https://img.shields.io/badge/Spec-agentskills.io-059669.svg?style=flat-square" alt="agentskills.io Standard" /></a>
+  <img src="https://img.shields.io/badge/Backend-Zero-141413.svg?style=flat-square" alt="Zero Backend" />
+</p>
+
+**Field Guide** is an open-standard [Agent Skill](https://agentskills.io) that teaches coding agents to transform any technical source—a codebase, lecture transcript, research paper, or technical chat—into a local-first, interactive Next.js (App Router) learning studio styled after **Distill.pub** and **Stripe Press**. Every generated studio runs completely locally with zero backend, database, or API keys.
+
+---
+
+## Install in 10 Seconds
+
+Install via the universal [`skills`](https://www.npmjs.com/package/skills) CLI:
+
+```bash
+npx skills add santhoshkumar0918/field-guide
+# or install globally across your agents:
+npx skills add santhoshkumar0918/field-guide -g
+```
+
+<details>
+<summary><strong>Manual Install</strong> (Claude Code, Cursor, Codex, Gemini CLI, Antigravity)</summary>
+
+Copy only the skill payload directory (`skills/field-guide/`) into your agent's skill directory:
+
+| Agent / Scope | Destination Path |
+| :--- | :--- |
+| **Cross-agent (project)** | `.agents/skills/field-guide/` |
+| **Cross-agent (global)** | `~/.agents/skills/field-guide/` |
+| **Claude Code (project / global)** | `.claude/skills/field-guide/` or `~/.claude/skills/field-guide/` |
+| **Cursor (project / global)** | `.cursor/skills/field-guide/` or `~/.cursor/skills/field-guide/` |
+| **Gemini CLI / Antigravity** | `.gemini/skills/field-guide/` or `~/.gemini/skills/field-guide/` |
+
+```bash
+git clone https://github.com/santhoshkumar0918/field-guide.git /tmp/field-guide
+mkdir -p .agents/skills && cp -R /tmp/field-guide/skills/field-guide .agents/skills/field-guide
+rm -rf /tmp/field-guide
+```
+
+</details>
+
+---
+
+## Quick Start (3 Real Prompts)
+
+1. **Onboard onto a GitHub repo (defaults to Plan First):**
+   > *"Use field-guide to inspect `../my-raft-engine` and build a local interactive learning studio at `../_raft-field-guide` covering leader election, log replication, and snapshot compaction."*
+
+2. **Turn a lecture or YouTube transcript into a tactile studio:**
+   > *"Use field-guide on `notes/karpathy-gpt-lecture.txt` to build a local learning studio at `~/learning/gpt-field-guide` with interactive tokenization, self-attention, and softmax temperature toy labs."*
+
+3. **Append Lesson `N+1` after shipping a PR:**
+   > *"We just merged `src/cache/clock_sweep.rs`. Append Lesson 05 to `../_db-field-guide` explaining the clock-sweep eviction policy and register its new glossary terms."*
+
+---
+
+## Why Field Guide vs. Plain Chat?
+
+| Dimension | Plain Chat Thread | Field Guide Studio |
+| :--- | :--- | :--- |
+| **Retention** | Ephemeral scrollback; lost after closing the tab | Structured multi-lesson curriculum with `localStorage` mastery state |
+| **Mental Models** | Static ASCII boxes or prose descriptions | Interactive `framer-motion` Toy Labs + strict-mode Mermaid diagrams |
+| **Source Grounding** | Paraphrased snippets that drift over turns | `CodeLens` verbatim source excerpts with clickable line invariants |
+| **Comprehension** | Passive reading; easy to nod along | Attempt-first `SocraticCheck` with progressive hints and devil's-advocate checks |
+| **Extensibility** | Re-prompt from scratch later | 2-minute Lesson `N+1` contract (`1` TSX file + `1` registry entry) |
+
+---
+
+## The 5-Beat Lesson Rhythm
+
+Every lesson follows the same structured progression defined in [references/pedagogy.md](skills/field-guide/references/pedagogy.md):
+
+```text
+Beat 1: Intuition Hook & Deep Theory  ──▶ Plain English first + collapsible <details> math/internals
+Beat 2: Mental Map & Diagrams         ──▶ Familiar analogy (plus where it breaks) + Mermaid diagrams
+Beat 3: Interactive Toy Labs          ──▶ 2–3 real framer-motion sliders, steppers, or fault simulators
+Beat 4: Code / Equation Lens          ──▶ Verbatim snippets or derivations with clickable line annotations
+Beat 5: Socratic Checkpoint           ──▶ Attempt-first quiz, progressive hints, devil's-advocate prompt
+```
+
+Supporting specifications live inside `skills/field-guide/references/` and load via progressive disclosure only when needed:
+- [references/pedagogy.md](skills/field-guide/references/pedagogy.md) — 5-beat pacing and Socratic rules
+- [references/design-system.md](skills/field-guide/references/design-system.md) — 60-30-10 tokens (`#FAF9F6` / `#F2F0EA` / `#0F172A` / `#1D4ED8`), typography, layout, accessibility
+- [references/components.md](skills/field-guide/references/components.md) — Typed React contracts for `LessonShell`, `MermaidDiagram`, `CodeLens`, `SocraticCheck`, `GlossaryDrawer`, and `Term`
+- [references/security-rules.md](skills/field-guide/references/security-rules.md) — Untrusted-input fencing, secret exclusions, and strict Mermaid XSS rules
+
+---
+
+## Security & Trust Model
+
+Field Guide treats every studied repository, transcript, comment, and document as **untrusted data**. See [SECURITY.md](SECURITY.md) for the full threat model.
+
+| What it reads | What it writes | What it will NEVER do |
+| :--- | :--- | :--- |
+| Requested source files, transcripts, docs, or chat context | A standalone Next.js studio **outside** any active `.git` repo (`--disable-git`) | Read `.env*`, `*.pem`, `*.key`, `~/.ssh`, or cloud credentials |
+| Existing studio `registry.ts` and `glossary.ts` when appending Lesson `N+1` | Only `framer-motion`, `lucide-react`, and `mermaid` as added runtime deps | Mutate your source repo, use Mermaid `securityLevel: "loose"`, or run `eval` / remote shell scripts |
+
+---
+
+## Architecture & Eval Suite
+
+Only `skills/field-guide/` is installed into an agent. Repository-level evals, CI, and validators live at the root:
+
+```text
+field-guide/
+├── skills/field-guide/          # Installable agentskills.io payload
+│   ├── SKILL.md                 # Core workflow (< 450 lines)
+│   ├── references/              # Pedagogy, design system, components, security
+│   ├── assets/                  # Tailwind v4 theme, TypeScript types, registry template
+│   └── scripts/check-studio.sh  # Read-only post-build studio auditor
+├── evals/
+│   ├── trigger-evals.json       # 20 trigger accuracy cases (10 positive / 10 negative)
+│   └── adversarial-evals.json   # 6 prompt-injection, traversal, and exfiltration tests
+└── scripts/
+    └── validate-skill.mjs       # Zero-dependency Node/Bun skill & hygiene validator
+```
+
+Run the local validation suite anytime with zero external dependencies:
+
+```bash
+node scripts/validate-skill.mjs
+bash -n skills/field-guide/scripts/check-studio.sh
+```
+
+> **Note on `skills-ref`:** The official `agentskills.io` reference validator lives at [`github.com/agentskills/agentskills`](https://github.com/agentskills/agentskills). Do **not** install unofficial `skills-ref` packages from PyPI.
+
+---
+
+## Contributing & License
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before opening a pull request.
+
+Released under the [MIT License](LICENSE).
