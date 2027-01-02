@@ -1,89 +1,73 @@
 # Pedagogical Specification: The 5-Beat Lesson Rhythm
 
-Every Field Guide lesson follows a strict **5-Beat Lesson Rhythm** inspired by Distill.pub interactive essays and Stripe Press technical monographs. Never skip a beat or collapse multiple beats into a wall of static prose.
+Every Field Guide lesson follows a structured **5-Beat Lesson Rhythm** inspired by Distill.pub interactive essays and Stripe Press technical monographs, calibrated to the learner's selected depth without ever duplicating full lesson rewrites inside the UI.
 
 ---
 
-## Core Teaching Principles
+## 1. Single-Turn Intake & 4-Persona Adaptation Matrix
 
-1. **Intuition Before Formalism:** Start with the physical, mechanical, or human-scale problem before introducing notation, abstractions, or APIs.
-2. **Concrete Before Abstract:** Show a specific 3-node or 4-element example before stating the general \(O(N)\) or distributed invariant.
-3. **Active Manipulation Over Passive Reading:** Whenever a learner could *adjust* a parameter to watch a trade-off emerge, build an interactive Toy Lab instead of describing the trade-off in three extra paragraphs.
-4. **Honest Trade-Offs:** Explicitly name what breaks, what costs more memory/latency, and why simpler alternatives fail.
-5. **Inline Concept Anchoring:** Wrap domain-specific terms on first appearance per major section with `<Term id="..." />` so learners can open the Field Glossary Drawer without losing scroll position.
+Before building a new studio, present the proposed outline alongside this compact 3-line intake card in **one single turn**:
 
----
+```text
+Before I build — tweak anything or reply `go` for defaults (`2A`):
+- Depth: `1` First-Principles · `2` Builder (default) · `3` Senior / Paper-Speed
+- Theme: `A` Editorial Paper (default) · `B` Dark Lab · `C` Compact Reference
+- Optional focus: (e.g., "I know Rust, skip Python basics" or "prep me for my first PR")
+```
 
-## Beat 1 — Intuition Hook & Deep Theory
+Keep **one crisp primary prose track** adapted to the chosen persona, using collapsed `<details>` blocks (`Go Deeper` or `Need a Refresher?`) for optional side-ramps—never generate 3 full parallel rewrites of every paragraph.
 
-**Goal:** Make the learner feel *why* this mechanism had to be invented, then build rigorous mental machinery.
-
-- **Hook (2–3 crisp paragraphs):** Open with a concrete tension or failure scenario (e.g., *"What happens when two leaders think they hold the lock at the same millisecond?"* or *"Why does attention run out of memory bandwidth long before GPU FLOPs saturate?"*).
-- **Core Mechanics:** Explain the mechanism step-by-step in plain English. Keep prose column width comfortable (`max-w-[72ch]`), with short paragraphs and scannable subheadings.
-- **Go Deeper (`<details>`):** Place heavy mathematical derivations, proofs, byte-level wire layouts, or edge-case state tables inside clean expandable `<details>` blocks labeled e.g. `Go Deeper: Formal Derivation & Invariants`. This keeps the primary narrative uncluttered while preserving full depth.
-
----
-
-## Beat 2 — Mental Map & Diagrams
-
-**Goal:** Connect the new concept to structures the learner already knows, and make spatial/temporal relationships visible.
-
-- **Analogy Bridge:** Explicitly map the concept onto a familiar mental model—and immediately state **where the analogy breaks** so the learner does not carry false assumptions forward.
-- **1–2 Strict-Mode Mermaid Diagrams:** Render architecture flows, state machines, sequence diagrams, or memory hierarchies using `<MermaidDiagram />` (`securityLevel: "strict"`).
-  - Keep node labels short (3–6 words) and quote labels containing parentheses or symbols.
-  - Pair every diagram with a 1-sentence caption stating *what invariant to look for*.
+| Persona / Depth | Opening & Prose | Mental Map & Glossary | Toy Labs & `CodeLens` | Socratic Checkpoints |
+| :--- | :--- | :--- | :--- | :--- |
+| **Level 1 — Beginner / Student** | Plain-English analogies first; expandable *"Need a Refresher?"* `<details>` callouts | Concrete 3-item hand-worked examples; full 30–35 term glossary | Gentle step-by-step sliders + 1 "Break It" failure lab; explain idioms line-by-line | Gentle slow-reveal hints (3 levels) before answer |
+| **Level 2 — Cross-Domain Builder *(Default)*** | Standard 5-beat rhythm; problem → mechanism → trade-off | Side-by-side mental map tables linking to the user's known stack; 25–35 glossary terms | Exact toy numbers, 2–3 interactive labs (incl. 1 "Break It"), verbatim `CodeLens` | Attempt-first prediction + 2–3 hints + devil's advocate |
+| **Level 3 — Senior Engineer (Repo / PR)** | Lead with Mermaid architecture + key invariants (*"what breaks if I touch this?"*); long prose inside collapsed `<details>` | Component/state boundary maps; concise domain glossary | Exact `file:line` references, invariant stress-tester + "Break It" regression lab | *"Spot the bug"* or concurrency/invariant failure checks |
+| **Level 3 — Domain Expert / Researcher (Paper / Spec)** | Delta-only framing: *Prior Art → Delta → Math/Proof → Open Assumptions*; skip basic intuition | Notation mapping & dependency graphs; sparse glossary (paper-specific notation only) | Interactive parameter/bound/ablation labs + "Break It" assumption violation | Edge-case assumption checks (*"Which bound breaks if X is removed?"*) |
 
 ---
 
-## Beat 3 — Interactive Toy Labs
+## 2. PR / Diff Monograph Mode (1–2 Lessons)
 
-**Goal:** Turn passive theory into tactile intuition through **2–3 interactive widgets** per lesson using `framer-motion` and React state.
-
-Each Toy Lab lives inside a dark-slate lab frame (`#0F172A`) breaking out slightly wider (`max-w-4xl`) than the prose column, with `tabular-nums` on all live readouts.
-
-### Approved Toy Lab Patterns (Choose 2–3 That Fit the Topic)
-
-1. **Parameter Slider + Live Trade-Off Readout:** Adjust batch size, quorum size, cache capacity, or learning rate and watch latency, memory footprint, or error bars update in real time.
-2. **Discrete Stepper / State-Machine Simulator:** Step forward/backward through an algorithm (e.g., packet handshake, gradient step, Raft election, Merkle proof verification) with highlighted active state transitions.
-3. **Failure / Edge-Case Injector:** Toggle fault conditions (dropped packet, clock skew, hash collision, NaN overflow, stale cache) and watch how the protocol detects or recovers from it.
-4. **Live Cost / Throughput Calculator:** Compare two competing designs side-by-side (e.g., naive vs. tiled memory reads, polling vs. event-driven wakeups) as input scale grows.
-
-**Non-negotiable rule:** Every control must change visible state or computed output. Never ship decorative sliders or non-functional buttons.
+When explaining a Pull Request or commit range (`gh pr view` / `gh pr diff` or `git diff` / `git show`), build a focused **1–2 lesson monograph**:
+1. **Before vs. After:** Concrete behavioral difference with a side-by-side Mermaid or state summary.
+2. **Why This Change Exists:** The bug, bottleneck, or product requirement motivating the diff.
+3. **Invariants Protected:** Exact `file:line` checks in `CodeLens` enforcing the new guarantees.
+4. **Interactive Diff / Failure-Mode Lab:** Toggle the old behavior vs. new behavior (or inject the regression the PR fixed) and watch the failure appear in vermilion and recover in emerald.
+5. **"Spot the Regression" Check:** Attempt-first Socratic checkpoint testing whether the learner understands what breaks if a guard is removed.
 
 ---
 
-## Beat 4 — Code / Equation Lens
+## 3. Core Teaching Principles
 
-**Goal:** Ground the mental model in real, verifiable artifacts using `<CodeLens />`.
-
-- **For Codebases:** Use verbatim excerpts from the studied repository (never fabricated pseudo-APIs). Include file path and line context in the header.
-- **For Papers / Lectures / Math:** Present the exact core equations, recurrence relations, or reference pseudocode line-by-line.
-- **Interactive Line Annotations:** Provide 3–6 clickable annotation callouts tied to specific line ranges. Selecting a line highlights it in `#0F172A` / cobalt accent and displays:
-  - **What this line enforces** (the invariant or boundary condition).
-  - **What breaks if removed or altered.**
+1. **Intuition Before Formalism (Levels 1–2) / Delta First (Level 3 Paper):** Match pacing to the selected depth.
+2. **Concrete Before Abstract:** Show a 3-node or 4-element trace before stating general invariants.
+3. **Active Manipulation Over Passive Reading:** Build interactive Toy Labs instead of multi-paragraph trade-off prose.
+4. **Non-Gated Navigation (Hard Rule):** **Never lock later lessons behind Socratic quizzes.** Every lesson must remain freely navigable from the sidebar and overview, and learners must be able to mark any lesson complete directly.
+5. **Inline Concept Anchoring:** Wrap first occurrences of domain terms per major section with `<Term id="..." />`.
 
 ---
 
-## Beat 5 — Socratic Checkpoint
+## 4. The 5-Beat Lesson Rhythm
 
-**Goal:** Verify genuine understanding rather than passive skimming, using `<SocraticCheck />`.
+### Beat 1 — Intuition Hook & Deep Theory
+- **Hook (2–3 crisp paragraphs):** Open with a tangible failure scenario or delta tension.
+- **Core Mechanics:** Explain the mechanism step-by-step in `max-w-[72ch]` (or `max-w-[82ch]` in `compact`).
+- **Optional `<details>` Blocks:** Put derivations, wire layouts, or prerequisites inside `Go Deeper` / `Need a Refresher?`.
 
-Include **1–2 Socratic checkpoints** at the end of every lesson:
-1. **Attempt-First Prompt:** Ask a prediction or diagnosis question (*"Given these parameters, which invariant fails first?"*). Require the learner to commit to an option before revealing feedback.
-2. **Progressive Hints (2–3 click-to-reveal levels):**
-   - *Hint 1:* Points attention to the relevant mechanism or constraint without giving away the answer.
-   - *Hint 2:* Narrows the comparison to two candidate behaviors.
-   - *Hint 3 (optional):* Walks through the first half of the deduction.
-3. **Devil's-Advocate Follow-Up:** Once answered, present an explicit *"Why wouldn't `<simpler alternative>` work instead?"* reflection toggle to cement boundary conditions.
-4. **Completion Persistence:** Provide a **"Mark Lesson Complete"** control persisted to `localStorage` (guarded inside `useEffect` after mount) so the sidebar and overview reflect mastery progress.
+### Beat 2 — Mental Map & Diagrams
+- **Analogy Bridge:** Map onto a familiar mental model (or the user's known stack from intake/profile) and explicitly state **where the analogy breaks**.
+- **1–2 Strict-Mode Mermaid Diagrams:** Use `<MermaidDiagram />` (`securityLevel: "strict"`) with a 1-sentence invariant caption and `CopyPromptButton`.
 
----
+### Beat 3 — Interactive Toy Labs (2–3 per Lesson, Including Mandatory "Break It" Lab)
+Each Toy Lab sits inside the lab sandbox (`--fg-sandbox`) breaking out up to `max-w-4xl`, with `tabular-nums` on all numeric readouts.
+- **Mandatory "Break It" Failure-Mode Lab (at least 1 per lesson):** Provide an explicit interactive toggle/control where the learner intentionally introduces a **real bug or invariant violation** (e.g., forgetting gradient accumulation, missing `await`, skipping a lock, wrong glob path) and observes the broken output in `--fg-danger` (vermilion) versus clean recovery in `--fg-verified` (emerald).
+- **Additional Lab Patterns (choose 1–2 more):** Parameter slider + live trade-off readout, discrete stepper / state-machine simulator, or live cost/throughput calculator.
 
-## Pacing & Calibration Checklist
+### Beat 4 — Code / Equation Lens
+- Use `<CodeLens />` with verbatim source excerpts (`file:line` badge) or worked derivations (`MathBlock` when equations require `KaTeX`).
+- Provide 3–6 clickable line annotations explaining **what this enforces** and **what breaks if altered**, each paired with a `CopyPromptButton`.
 
-- [ ] Lesson opens with a tangible problem before naming abstractions.
-- [ ] All 5 beats appear in order and reinforce the same core mental model.
-- [ ] At least 2 interactive Toy Labs respond meaningfully to user input.
-- [ ] `<CodeLens />` annotations explain *why*, not just syntax.
-- [ ] `<SocraticCheck />` enforces attempt-first reasoning without spoiling on initial render.
-- [ ] 5–10 glossary `<Term />` anchors appear naturally across the lesson.
+### Beat 5 — Socratic Checkpoint
+- **1–2 Attempt-First Prompts:** Options start unselected; explanation stays hidden until submitted.
+- **Progressive Hints:** Reveal 1 level at a time (`Show Hint 1 of N`).
+- **Devil's Advocate & Follow-Up:** Reveal *"Why wouldn't `<alternative>` work instead?"* after answering, include `CopyPromptButton`, and provide a direct **"Mark Lesson Complete"** button saved to `localStorage` without gating other lessons.

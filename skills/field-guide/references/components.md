@@ -1,6 +1,6 @@
 # Studio Component Contracts
 
-Implement these shared components under `src/components/` using the types from `src/lib/types.ts`. Keep components client-only (`"use client"`) where browser state, `framer-motion`, or Mermaid DOM rendering is required, and guard all `localStorage` access inside `useEffect`.
+Implement shared components under `src/components/` using the types in `src/lib/types.ts`. Guard all browser-only APIs (`localStorage`, clipboard, DOM refs) inside `useEffect` or event handlers.
 
 ---
 
@@ -14,60 +14,40 @@ export interface LessonShellProps {
   allLessons: LessonMeta[];
   tocItems: Array<{ id: string; label: string; beat: 1 | 2 | 3 | 4 | 5 }>;
   completedSlugs: string[];
+  activeTheme: StudioTheme;
+  onChangeTheme: (theme: StudioTheme) => void;
   onOpenGlossary: (termId?: string) => void;
   children: React.ReactNode;
 }
 ```
 
 **Requirements:**
-- Left collapsible sidebar (`w-72`, `pb-16` bottom clearance) displaying studio title, completion meter (`N / Total` with `tabular-nums`), ordered lesson links, and Glossary button.
+- Left collapsible sidebar (`w-72`, `pb-16` bottom clearance) displaying studio title, compact `Paper | Dark | Compact` theme switcher pill, completion meter (`N / Total` with `tabular-nums`), freely navigable lesson links (never locked), and Glossary button.
 - Outer layout container uses `overflow-x: clip` (never `overflow-x: hidden`).
-- Main reading column renders lesson header (Beat badge, `Newsreader` title, estimated read/lab minutes, prerequisites) and `children` (`max-w-[72ch]` prose / `max-w-4xl` labs).
-- Desktop `xl:` sticky right mini-TOC highlighting the active section via `IntersectionObserver`.
-- Bottom previous/next lesson navigation footer.
+- Desktop `xl:` sticky right mini-TOC highlighting active sections via `IntersectionObserver`.
+- Bottom previous/next navigation links using `lessonHref(slug)` from `src/lessons/registry.ts`.
 
 ---
 
 ## 2. `MermaidDiagram` (`src/components/MermaidDiagram.tsx`)
 
-Safe, deterministic client renderer for Mermaid diagrams.
-
 ```ts
 export interface MermaidDiagramProps {
   chart: string;
   caption?: string;
+  followUpPrompt?: string;
   id?: string;
 }
 ```
 
-**Security & Rendering Rules (Strict):**
-- Initialize Mermaid **once** with:
-  ```ts
-  mermaid.initialize({
-    startOnLoad: false,
-    securityLevel: "strict",
-    theme: "base",
-    themeVariables: {
-      background: "#FAF9F6",
-      primaryColor: "#F2F0EA",
-      primaryTextColor: "#141413",
-      primaryBorderColor: "#1D4ED8",
-      lineColor: "#57534E",
-      secondaryColor: "#E5E2D9",
-      tertiaryColor: "#FAF9F6",
-      fontFamily: "var(--font-sans), sans-serif",
-    },
-  });
-  ```
-- **Never** set `securityLevel: "loose"` or interpolate raw user input into diagram strings.
-- Render via `mermaid.render(uniqueId, chart)` inside `useEffect` and inject the returned sanitized SVG safely into a ref container (or display a clean fallback `<pre>` block if syntax fails, never crashing the page).
-- Wrap in a `max-w-4xl` figure card (`#F2F0EA` border `#E5E2D9`) with an optional italicized caption below.
+**Requirements:**
+- Initialize Mermaid once with `startOnLoad: false` and `securityLevel: "strict"` (never `"loose"`), mapping `theme: "base"` variables to `--fg-*` tokens or active theme colors.
+- Render via `mermaid.render(uniqueId, chart)` inside `useEffect` with a clean `<pre>` fallback on syntax error.
+- Include `CopyPromptButton` in the caption bar so learners can ask their agent about the diagram.
 
 ---
 
 ## 3. `CodeLens` (`src/components/CodeLens.tsx`)
-
-Interactive code or equation inspector with clickable line annotations.
 
 ```ts
 export interface CodeLensProps {
@@ -76,26 +56,22 @@ export interface CodeLensProps {
   sourcePath?: string;
   code: string;
   annotations: AnnotatedLine[];
+  lessonLabel?: string;
 }
 ```
 
 **Requirements:**
-- Dark slate frame (`#0F172A` background, `#F8FAFC` text, `JetBrains Mono` with `tabular-nums` line numbers).
-- Displays `sourcePath` badge (verified path/line range from studied source, or `"Derivation"` for math).
-- Clicking any annotated line range (or its pill selector beside the code) highlights the target lines (`startLine`..`endLine`) and reveals the annotation card showing:
-  - Title & rule summary.
-  - *"Why it matters / What breaks if altered."*
-- Includes a copy-to-clipboard button with transient `"Copied"` feedback.
+- Sandbox frame (`--fg-sandbox` background, `--fg-sandbox-ink` text, `JetBrains Mono` with `tabular-nums` line numbers).
+- Clicking any annotated range highlights `startLine..endLine` and shows what the code enforces, what breaks if altered, and a `CopyPromptButton` pre-filled with lesson + `sourcePath` + line context.
 
 ---
 
 ## 4. `SocraticCheck` (`src/components/SocraticCheck.tsx`)
 
-Attempt-first comprehension checkpoint with progressive hints and devil's-advocate prompt.
-
 ```ts
 export interface SocraticCheckProps {
   lessonSlug: string;
+  lessonLabel?: string;
   questions: SocraticQuestion[];
   isCompleted: boolean;
   onToggleComplete: (slug: string) => void;
@@ -103,68 +79,73 @@ export interface SocraticCheckProps {
 ```
 
 **Requirements:**
-- **No spoiling on initial render:** Options start unselected; explanation stays hidden until the learner submits an answer.
-- **Progressive Hints:** Reveal hints one level at a time (`Show Hint 1 of N`) rather than dumping all hints at once.
-- **Feedback (`aria-live="polite"`):** Clearly distinguish incorrect attempts (nudge toward the violated invariant without shutting down exploration) from correct answers (confirm reasoning + unlock **Devil's Advocate**: *"Why wouldn't `<alternative>` work instead?"*).
-- **Lesson Completion:** Button to mark/unmark the lesson complete, synced to `localStorage` via `useStudioProgress`.
+- Options start unselected; explanation stays hidden until submitted.
+- Progressive hints revealed one level at a time (`Show Hint 1 of N`).
+- `aria-live="polite"` feedback + **Devil's Advocate** follow-up + `CopyPromptButton`.
+- Direct **"Mark Lesson Complete"** control synced to `localStorage` without gating access to any other lesson.
 
 ---
 
-## 5. `GlossaryDrawer` & `Term` (`src/components/GlossaryDrawer.tsx`, `src/components/Term.tsx`)
+## 5. `CopyPromptButton` (`src/components/CopyPromptButton.tsx`)
+
+Reusable zero-backend prompt helper placed inside `CodeLens` annotation panels, `MermaidDiagram` caption bars, `SocraticCheck` items, and optionally Toy Labs.
 
 ```ts
-export interface GlossaryDrawerProps {
-  isOpen: boolean;
-  terms: GlossaryTerm[];
-  activeTermId?: string | null;
-  onClose: () => void;
-}
-
-export interface TermProps {
-  id: string;
-  children?: React.ReactNode;
-  onSelect: (id: string) => void;
+export interface CopyPromptButtonProps {
+  prompt: string;
+  label?: string;
 }
 ```
 
 **Requirements:**
-- Target **25–35 glossary terms** across a full studio (or 5–8 new terms when appending a lesson).
-- `<Term id="..." />` renders an understated dotted cobalt underline (`decoration-[#1D4ED8]/50 underline-offset-4`) that opens `GlossaryDrawer` scrolled directly to that term.
-- `GlossaryDrawer` traps/manages focus cleanly, closes on `Escape`, filters instantaneously by search text and `GlossaryCategory`, and displays each term's plain-English summary, deeper note, and related lesson link.
+- Copies `prompt` to `navigator.clipboard.writeText(...)` and shows transient `"Copied"` state for ~1.8s.
+- Pre-contextualized format example:
+  `I'm on Lesson 02 (src/engine.py:42) of my Micrograd Field Guide. Explain Value.backward() topological ordering using a tiny concrete example.`
+- Zero network calls, zero API keys.
 
 ---
 
-## 6. `useStudioProgress` (`src/lib/useStudioProgress.ts`)
+## 6. `MathBlock` & `MathInline` (`src/components/MathBlock.tsx`) — On-Demand `KaTeX`
 
-Hydration-safe persistence hook:
-- Initializes state with deterministic empty defaults (`completedSlugs: []`, `checkpoints: {}`, `mounted: false`) during SSR and initial client render.
-- Reads `localStorage` under a studio-scoped key (e.g., `field-guide:<studio-slug>:v1`) inside `useEffect`, setting `mounted: true`.
-- Stores **only** non-sensitive learning progress (completed lesson slugs and checkpoint state). Never store PII, tokens, or raw source payloads.
+Install `katex` and `@types/katex` **only** when the source contains non-trivial mathematical equations (papers, ML, cryptography/ZK, math). Import `katex/dist/katex.min.css` in `src/app/layout.tsx` only when `KaTeX` is installed.
 
----
+```ts
+export interface MathProps {
+  expr: string;
+  displayMode?: boolean;
+}
+```
 
-## 7. Routing & Next.js 15/16 Contract
-
-All internal lesson routing must obey these invariants to prevent runtime 404s after `next build`:
-
-- **Exact Route Path:** Always place the dynamic lesson route at `src/app/lessons/[slug]/page.tsx` (plural `lessons/`, dynamic segment named `slug`—never `lesson/` or `[id]`).
-- **Async `params` Signature:** In Next.js 15/16 App Router, `params` is a `Promise`:
+**Strict XSS Security Rule:**
+- Render inside `useEffect` into a `ref` element:
   ```ts
-  interface LessonPageProps {
-    params: Promise<{ slug: string }>;
-  }
-
-  export async function generateMetadata({ params }: LessonPageProps) {
-    const { slug } = await params;
-    // ...
-  }
-
-  export default async function LessonPage({ params }: LessonPageProps) {
-    const { slug } = await params;
-    // ...
-  }
+  katex.render(expr, containerRef.current, {
+    displayMode,
+    throwOnError: false,
+    strict: "warn",
+    trust: false,
+  });
   ```
-- **Static Params Export:** Export `generateStaticParams()` in `src/app/lessons/[slug]/page.tsx` returning `LESSON_REGISTRY.map((entry) => ({ slug: entry.meta.slug }))`.
-- **Single Source of Truth (`lessonHref`):** Export `lessonHref(slug: string)` returning `` `/lessons/${slug}` `` from `src/lessons/registry.ts`. All Syllabus cards, Sidebar links, Prev/Next buttons, and `GlossaryDrawer` "Jump to lesson" links **must** call `lessonHref(...)`—never hand-type `/lessons/...` URL strings.
-- **Branded `not-found.tsx`:** Create `src/app/not-found.tsx` styled with the studio's `--fg-bg`, `--fg-ink`, `--fg-surface`, `--fg-border`, and `--fg-accent` tokens and a link back to `/`.
-- **Glossary Slug Integrity:** Any `lessonSlug` (or `relatedLessonSlug`) in `src/data/glossary.ts` used for "Jump to lesson" links must match an existing `meta.slug` in `src/lessons/registry.ts` (prefer deriving a `LessonSlug` union type from the registry).
+- **Never** use `dangerouslySetInnerHTML` and **never** set `trust: true` (blocks `\href{javascript:...}` and `\htmlData` XSS).
+
+---
+
+## 7. `GlossaryDrawer`, `Term` & `useStudioProgress`
+
+- `GlossaryDrawer` (`isOpen`, `terms`, `activeTermId`, `onClose`): searchable slide-over drawer using `lessonHref(term.lessonSlug)` for "Jump to lesson" links.
+- `Term` (`id`, `children`, `onSelect`): dotted accent underline linking into `GlossaryDrawer`.
+- `useStudioProgress`: initializes deterministic defaults (`completedSlugs: []`, `checkpoints: {}`, `theme: defaultTheme`, `mounted: false`) during SSR, hydrates `localStorage` inside `useEffect`, and updates `document.documentElement.dataset.theme`.
+
+---
+
+## 8. Routing, Next.js 15/16 & Static Export Contract
+
+All internal routing must obey these invariants to prevent runtime 404s:
+
+- **Exact Route Path:** `src/app/lessons/[slug]/page.tsx` (plural `lessons/`, param named `slug`).
+- **Async `params` Signature:** `params: Promise<{ slug: string }>` with `const { slug } = await params;` in both `generateMetadata` and `LessonPage`.
+- **Static Params Export:** Export `generateStaticParams()` returning `LESSON_REGISTRY.map((entry) => ({ slug: entry.meta.slug }))`.
+- **Single Source of Truth (`lessonHref`):** Export `lessonHref(slug: string)` returning `` `/lessons/${slug}` `` from `src/lessons/registry.ts` and use it everywhere (Syllabus cards, Sidebar, Prev/Next, `GlossaryDrawer`).
+- **Branded `not-found.tsx`:** Create `src/app/not-found.tsx` styled with `--fg-*` tokens and a link back to `/`.
+- **Glossary Slug Integrity:** Every `lessonSlug` in `src/data/glossary.ts` must match a registered `meta.slug` in `src/lessons/registry.ts`.
+- **Static Export Mode (Optional):** When the user requests a static/deployable build, set `output: "export"`, `images: { unoptimized: true }`, and `trailingSlash: true` in `next.config.ts`. Verify `generateStaticParams()` covers every dynamic route and avoid server-only runtime APIs (`cookies()`, `headers()`, API routes, or Server Actions) so `bun run build` outputs a clean static `out/` directory.
