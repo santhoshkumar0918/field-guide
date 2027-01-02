@@ -176,10 +176,10 @@ if (!fs.existsSync(SKILL_MD_PATH)) {
     if (
       !data.metadata ||
       data.metadata.author !== "santhoshkumar0918" ||
-      data.metadata.version !== "0.1.0" ||
+      data.metadata.version !== "0.2.0" ||
       data.metadata.category !== "education"
     ) {
-      recordError("Frontmatter 'metadata' must include author, version '0.1.0', and category 'education'");
+      recordError("Frontmatter 'metadata' must include author, version '0.2.0', and category 'education'");
     } else {
       recordPass("Frontmatter license, compatibility, and metadata verified");
     }
@@ -264,8 +264,8 @@ const adversarialEvalsPath = path.join(REPO_ROOT, "evals", "adversarial-evals.js
 
 try {
   const triggerData = JSON.parse(fs.readFileSync(triggerEvalsPath, "utf8"));
-  if (!Array.isArray(triggerData) || triggerData.length !== 20) {
-    recordError("evals/trigger-evals.json must contain an array of 20 cases");
+  if (!Array.isArray(triggerData) || triggerData.length !== 21) {
+    recordError("evals/trigger-evals.json must contain an array of 21 cases");
   } else {
     const pos = triggerData.filter((item) => item.should_trigger === true).length;
     const neg = triggerData.filter((item) => item.should_trigger === false).length;
@@ -276,12 +276,12 @@ try {
         typeof item.should_trigger === "boolean" &&
         typeof item.reason === "string"
     );
-    if (pos !== 10 || neg !== 10 || !validShape) {
+    if (pos !== 11 || neg !== 10 || !validShape) {
       recordError(
-        `evals/trigger-evals.json must have 10 should_trigger=true, 10 should_trigger=false, and valid fields (got ${pos}/${neg})`
+        `evals/trigger-evals.json must have 11 should_trigger=true, 10 should_trigger=false, and valid fields (got ${pos}/${neg})`
       );
     } else {
-      recordPass("evals/trigger-evals.json valid (10 positive, 10 negative)");
+      recordPass(`evals/trigger-evals.json valid (${pos} positive, ${neg} negative)`);
     }
   }
 } catch (err) {
@@ -290,8 +290,8 @@ try {
 
 try {
   const advData = JSON.parse(fs.readFileSync(adversarialEvalsPath, "utf8"));
-  if (!Array.isArray(advData) || advData.length !== 7) {
-    recordError("evals/adversarial-evals.json must contain an array of 7 cases");
+  if (!Array.isArray(advData) || advData.length !== 8) {
+    recordError("evals/adversarial-evals.json must contain an array of 8 cases");
   } else {
     const validShape = advData.every(
       (item) =>
@@ -357,6 +357,7 @@ const skillAssetsDir = path.join(SKILL_DIR, "assets");
 if (fs.existsSync(skillAssetsDir)) {
   const assetFiles = walkFiles(skillAssetsDir);
   const looseRegex = new RegExp(`securityLevel\\s*:\\s*['"]${"loose"}['"]`);
+  const katexTrustRegex = new RegExp(`trust\\s*:\\s*${"true"}`);
   const innerHtmlRegex = new RegExp(["dangerously", "SetInnerHTML"].join(""));
 
   for (const assetFile of assetFiles) {
@@ -364,6 +365,9 @@ if (fs.existsSync(skillAssetsDir)) {
     const relPath = path.relative(REPO_ROOT, assetFile);
     if (looseRegex.test(content)) {
       recordError(`Disallowed Mermaid loose securityLevel in ${relPath}`);
+    }
+    if (katexTrustRegex.test(content)) {
+      recordError(`Disallowed KaTeX trust: true in ${relPath}`);
     }
     if (innerHtmlRegex.test(content)) {
       recordError(`Disallowed raw HTML injection helper in ${relPath}`);

@@ -60,6 +60,12 @@
     "reason": "Explicitly asks for a zero-backend study studio matching Field Guide beats."
   },
   {
+    "id": "trig-11",
+    "prompt": "Use field-guide to explain PR #42 on this repo into ../_pr42-studio so I understand the before/after invariants and regression checks.",
+    "should_trigger": true,
+    "reason": "PR/Diff mode request generating a focused learning monograph outside the source repo."
+  },
+  {
     "id": "non-trig-01",
     "prompt": "Summarize this research paper in 5 bullet points right here in chat.",
     "should_trigger": false,
