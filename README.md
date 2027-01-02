@@ -58,6 +58,32 @@ npx skills add santhoshkumar0918/field-guide
 
 From that single line, the agent plans the curriculum, scaffolds a local Next.js app outside `.git`, writes 5-beat lessons with interactive labs, Mermaid diagrams, and a searchable glossary, and runs the build + security audit (`check-studio.sh`) automatically.
 
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="docs/media/preview-overview.jpeg">
+        <img src="docs/media/preview-overview.jpeg" alt="Micrograd Field Guide course overview showing 5-lesson syllabus, Paper/Dark/Compact theme switcher, and Glossary button" width="260" />
+      </a>
+      <br />
+      <sub><b>Course Overview</b> — Syllabus &amp; theme switcher</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/media/preview-lesson.jpeg">
+        <img src="docs/media/preview-lesson.jpeg" alt="Lesson 01 Scalar Autograd & the Dynamic DAG showing left sidebar, Newsreader/Inter editorial prose, Go Deeper toggle, and sticky mini-TOC" width="260" />
+      </a>
+      <br />
+      <sub><b>Interactive Lesson</b> — 3-column editorial layout</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/media/preview-glossary.jpeg">
+        <img src="docs/media/preview-glossary.jpeg" alt="Field Glossary slide-over drawer with keyword search, category pills, and Jump to lesson links over a Mermaid computation graph" width="260" />
+      </a>
+      <br />
+      <sub><b>Field Glossary</b> — Searchable definitions &amp; Mermaid</sub>
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## One-Line Prompts (Any Source)
