@@ -124,6 +124,13 @@ if [[ -d "${SRC_DIR}" ]]; then
     pass "No eval(, new Function(, or child_process in src/"
   fi
 
+  KATEX_TRUST_HITS="$(grep -rnE "trust[[:space:]]*:[[:space:]]*true" "${SRC_DIR}" 2>/dev/null || true)"
+  if [[ -n "${KATEX_TRUST_HITS}" ]]; then
+    fail "Disallowed KaTeX trust: true found in src/: ${KATEX_TRUST_HITS}"
+  else
+    pass "No KaTeX trust: true in src/"
+  fi
+
   # 5. Next.js 15/16 App Router lesson page contract
   LESSON_PAGE="${SRC_DIR}/app/lessons/[slug]/page.tsx"
   if [[ -f "${LESSON_PAGE}" ]]; then

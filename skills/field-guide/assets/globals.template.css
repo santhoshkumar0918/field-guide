@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-:root {
+:root,
+[data-theme="paper"] {
   --fg-bg: #FAF9F6;
   --fg-ink: #141413;
   --fg-surface: #F2F0EA;
@@ -11,6 +12,44 @@
   --fg-accent: #1D4ED8;
   --fg-verified: #059669;
   --fg-danger: #DC2626;
+  --fg-measure: 72ch;
+  --fg-prose-leading: 1.72;
+  --fg-prose-gap: 1.15rem;
+  --fg-heading-font: var(--font-serif);
+}
+
+[data-theme="dark-lab"] {
+  --fg-bg: #0B0F17;
+  --fg-ink: #E5E7EB;
+  --fg-surface: #131A26;
+  --fg-muted: #9CA3AF;
+  --fg-border: #1F2937;
+  --fg-sandbox: #070A10;
+  --fg-sandbox-ink: #F8FAFC;
+  --fg-accent: #60A5FA;
+  --fg-verified: #34D399;
+  --fg-danger: #F87171;
+  --fg-measure: 72ch;
+  --fg-prose-leading: 1.72;
+  --fg-prose-gap: 1.15rem;
+  --fg-heading-font: var(--font-serif);
+}
+
+[data-theme="compact"] {
+  --fg-bg: #FFFFFF;
+  --fg-ink: #111827;
+  --fg-surface: #F3F4F6;
+  --fg-muted: #4B5563;
+  --fg-border: #E5E7EB;
+  --fg-sandbox: #0F172A;
+  --fg-sandbox-ink: #F8FAFC;
+  --fg-accent: #1D4ED8;
+  --fg-verified: #059669;
+  --fg-danger: #DC2626;
+  --fg-measure: 82ch;
+  --fg-prose-leading: 1.6;
+  --fg-prose-gap: 0.85rem;
+  --fg-heading-font: var(--font-sans);
 }
 
 @theme inline {
@@ -51,14 +90,18 @@ body {
 }
 
 .fg-prose {
-  max-width: 72ch;
+  max-width: var(--fg-measure, 72ch);
   font-size: 1.0625rem;
-  line-height: 1.72;
+  line-height: var(--fg-prose-leading, 1.72);
   color: var(--fg-ink);
 }
 
+[data-theme="compact"] .fg-prose {
+  font-size: 0.985rem;
+}
+
 .fg-prose h2 {
-  font-family: var(--font-serif);
+  font-family: var(--fg-heading-font, var(--font-serif));
   font-size: 1.75rem;
   line-height: 1.25;
   letter-spacing: -0.02em;
@@ -66,8 +109,15 @@ body {
   margin-bottom: 0.9rem;
 }
 
+[data-theme="compact"] .fg-prose h2 {
+  font-size: 1.5rem;
+  font-weight: 650;
+  margin-top: 2rem;
+  margin-bottom: 0.65rem;
+}
+
 .fg-prose h3 {
-  font-family: var(--font-serif);
+  font-family: var(--fg-heading-font, var(--font-serif));
   font-size: 1.3rem;
   line-height: 1.3;
   letter-spacing: -0.015em;
@@ -75,8 +125,15 @@ body {
   margin-bottom: 0.65rem;
 }
 
+[data-theme="compact"] .fg-prose h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
 .fg-prose p + p {
-  margin-top: 1.15rem;
+  margin-top: var(--fg-prose-gap, 1.15rem);
 }
 
 .fg-prose :focus-visible,

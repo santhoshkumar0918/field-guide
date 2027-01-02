@@ -1,5 +1,15 @@
 export type LessonStatus = "not_started" | "in_progress" | "completed";
 
+export type StudioTheme = "paper" | "dark-lab" | "compact";
+
+export type LearnerDepth = 1 | 2 | 3;
+
+export interface LearnerProfile {
+  background?: string;
+  depth?: LearnerDepth;
+  theme?: StudioTheme;
+}
+
 export interface LessonMeta {
   /** Zero-padded two-digit lesson number, e.g. "01". */
   number: string;
@@ -62,6 +72,7 @@ export interface SocraticQuestion {
 }
 
 export interface StudioProgress {
+  theme?: StudioTheme;
   completedSlugs: string[];
   checkpoints: Record<
     string,
