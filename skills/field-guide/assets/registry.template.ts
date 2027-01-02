@@ -27,6 +27,14 @@ export const LESSON_REGISTRY: LessonRegistryEntry[] = [
   // },
 ];
 
+/**
+ * Single source of truth for internal lesson links.
+ * Always use `lessonHref(slug)` in Syllabus cards, Sidebar, Prev/Next, and GlossaryDrawer.
+ */
+export function lessonHref(slug: string): string {
+  return `/lessons/${slug}`;
+}
+
 export function getLessonBySlug(slug: string): LessonRegistryEntry | undefined {
   return LESSON_REGISTRY.find((entry) => entry.meta.slug === slug);
 }
@@ -34,3 +42,11 @@ export function getLessonBySlug(slug: string): LessonRegistryEntry | undefined {
 export function getAllLessonMeta(): LessonMeta[] {
   return LESSON_REGISTRY.map((entry) => entry.meta);
 }
+
+/*
+ * Required in src/app/lessons/[slug]/page.tsx:
+ *
+ * export function generateStaticParams() {
+ *   return LESSON_REGISTRY.map((entry) => ({ slug: entry.meta.slug }));
+ * }
+ */

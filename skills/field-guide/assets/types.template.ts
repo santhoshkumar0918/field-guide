@@ -32,7 +32,8 @@ export interface GlossaryTerm {
   shortDefinition: string;
   deeperNote?: string;
   aliases?: string[];
-  relatedLessonSlug?: string;
+  /** Must match a valid meta.slug registered in src/lessons/registry.ts. */
+  lessonSlug?: string;
 }
 
 export interface AnnotatedLine {
