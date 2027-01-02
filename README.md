@@ -46,16 +46,37 @@ rm -rf /tmp/field-guide
 
 ---
 
-## Quick Start (3 Real Prompts)
+## One-Line Demo
 
-1. **Onboard onto a GitHub repo (defaults to Plan First):**
-   > *"Use field-guide to inspect `../my-raft-engine` and build a local interactive learning studio at `../_raft-field-guide` covering leader election, log replication, and snapshot compaction."*
+```bash
+git clone --depth 1 https://github.com/karpathy/micrograd
+npx skills add santhoshkumar0918/field-guide
+```
 
-2. **Turn a lecture or YouTube transcript into a tactile studio:**
-   > *"Use field-guide on `notes/karpathy-gpt-lecture.txt` to build a local learning studio at `~/learning/gpt-field-guide` with interactive tokenization, self-attention, and softmax temperature toy labs."*
+**Prompt:**
+> `Use field-guide to build a learning studio for ./micrograd in ./studio.`
 
-3. **Append Lesson `N+1` after shipping a PR:**
-   > *"We just merged `src/cache/clock_sweep.rs`. Append Lesson 05 to `../_db-field-guide` explaining the clock-sweep eviction policy and register its new glossary terms."*
+From that single line, the agent plans the curriculum, scaffolds a local Next.js app outside `.git`, writes 5-beat lessons with interactive labs, Mermaid diagrams, and a searchable glossary, and runs the build + security audit (`check-studio.sh`) automatically.
+
+---
+
+## One-Line Prompts (Any Source)
+
+Field Guide is not limited to codebases. Point it at **any** technical source you want to deeply understand—the skill handles the curriculum, diagrams, interactive labs, glossary, and security checks.
+
+| Source | Example Resource | One-Line Prompt |
+| :--- | :--- | :--- |
+| **GitHub Repo** | [`karpathy/micrograd`](https://github.com/karpathy/micrograd) | `Use field-guide to build a learning studio for ./micrograd in ./studio.` |
+| **YouTube / Lecture** | [Karpathy — *Let's build GPT*](https://www.youtube.com/watch?v=kCc8FmEb1nY) | `Use field-guide to turn ./gpt-lecture-transcript.txt into a learning studio in ./studio.` |
+| **Research Paper** | [*Attention Is All You Need* (arXiv)](https://arxiv.org/abs/1706.03762) | `Use field-guide to build a learning studio from ./1706.03762.pdf in ./studio.` |
+| **RFC / Spec** | [RFC 9110 — HTTP Semantics](https://datatracker.ietf.org/doc/rfc9110/) | `Use field-guide to turn ./rfc9110.txt into a learning studio in ./studio.` |
+| **Official Docs** | [The Rust Book — Ownership](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) | `Use field-guide to build a learning studio from ./rust-ownership.md and ./notes.md in ./studio.` |
+| **Current Chat** | Your active session & doubts | `Use field-guide to turn the concepts and doubts from this chat into ./studio.` |
+| **Add Lesson N+1** | An existing Field Guide studio | `Use field-guide to add Lesson 03 covering ./notes-part3.md to ./studio.` |
+
+> **Tip for direct URLs (YouTube, arXiv, Docs):** If your agent has a web-fetch or transcript tool enabled, you can paste a URL directly (for example, `Use field-guide to build a learning studio from https://arxiv.org/abs/1706.03762 in ./studio.`). Because many coding agents cannot fetch raw YouTube videos reliably, exporting the transcript or saving the PDF locally ensures the studio is built strictly from verified source text.
+
+> **Skip the plan step:** By default, Field Guide asks for a quick plan approval on large inputs. Append `Build now.` to any prompt above to scaffold immediately.
 
 ---
 
