@@ -4,16 +4,29 @@ Every Field Guide lesson follows a structured **5-Beat Lesson Rhythm** inspired 
 
 ---
 
-## 1. Single-Turn Intake & 4-Persona Adaptation Matrix
+## 1. Plan + Intake Flow & 4-Persona Adaptation Matrix
 
-Before building a new studio, present the proposed outline alongside this compact 3-line intake card in **one single turn**:
+Before building a new studio, first display the concise **Proposed Lesson Outline + verified output path**, then collect preferences (never more than 3 questions total; skip immediately if the user passed `Build now.`, `skip plan`, or `default`):
 
-```text
-Before I build — tweak anything or reply `go` for defaults (`2A`):
-- Depth: `1` First-Principles · `2` Builder (default) · `3` Senior / Paper-Speed
-- Theme: `A` Editorial Paper (default) · `B` Dark Lab · `C` Compact Reference
-- Optional focus: (e.g., "I know Rust, skip Python basics" or "prep me for my first PR")
-```
+- **Native Interactive Selection UI (Preferred when host supports it):** If the host exposes a structured multiple-choice / user-input tool (such as `AskUserQuestion` or an equivalent native picker), present these 3 questions (in one multi-question picker if supported, or sequentially) with the recommended default **first**:
+  1. **Depth:**
+     - `Builder (Recommended — Default)` — Mental maps, real code, interactive labs.
+     - `First-Principles` — Everyday analogies, tiny hand-worked examples, full glossary.
+     - `Senior / Paper-Speed` — Architecture, invariants, deltas, "spot the bug" checks.
+  2. **Theme:**
+     - `Editorial Paper (Recommended — Default)` — Warm `#FAF9F6` paper, serif prose.
+     - `Dark Lab` — `#0B0F17` dark canvas, crisp contrast.
+     - `Compact Reference` — Dense white layout, sans-first scanning.
+  3. **Action:**
+     - `Build now with this outline (Recommended)`
+     - `Adjust focus or lesson list first` *(let the user add a short note like "I know Rust, skip Python basics")*
+- **Text-Only Host Fallback:** When no interactive selection tool is available, output one single compact numbered card (`reply go for defaults, or e.g. 1B`) instead of 3 separate back-and-forth text messages:
+  ```text
+  Before I build — reply `go` for defaults (`2A`), or pick e.g. `1B`:
+  1. Depth: `1` First-Principles · `2` Builder (default) · `3` Senior / Paper-Speed
+  2. Theme: `A` Editorial Paper (default) · `B` Dark Lab · `C` Compact Reference
+  3. Optional focus: (e.g., "I know Rust, skip Python basics" or "prep me for my first PR")
+  ```
 
 Keep **one crisp primary prose track** adapted to the chosen persona, using collapsed `<details>` blocks (`Go Deeper` or `Need a Refresher?`) for optional side-ramps—never generate 3 full parallel rewrites of every paragraph.
 

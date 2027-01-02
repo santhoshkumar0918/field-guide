@@ -46,15 +46,20 @@ Before inspecting large sources or scaffolding files:
    - **Never** scaffold into `.` if `.` is non-empty or inside an active `.git` repo.
    - **Never** scaffold into `.agents/`, `.claude/`, `.cursor/`, `.gemini/`, or any skill directory, and **never** overwrite an unrelated `field-guide` directory unless explicitly confirmed.
    - If missing or ambiguous (such as `in .` or a skill name), default to `../_<topic>-field-guide` (or `./studio` inside an empty wrapper folder outside `.git`).
-3. **Single-Turn Merged Plan + Intake Card (Hard Stop):**
-   Inspect the source just enough to propose a crisp lesson outline + confirmed output path, then present **this exact 3-line intake card in one single turn** (never a multi-turn wizard) and **STOP**:
-   ```text
-   Before I build — tweak anything or reply `go` for defaults (`2A`):
-   - Depth: `1` First-Principles · `2` Builder (default) · `3` Senior / Paper-Speed
-   - Theme: `A` Editorial Paper (default) · `B` Dark Lab · `C` Compact Reference
-   - Optional focus: (e.g., "I know Rust, skip Python basics" or "prep me for my first PR")
-   ```
-   **Bypass rule:** Skip this pause and scaffold immediately only if the user explicitly wrote `Build now.`, `skip plan`, `default` (or a code like `1B` / `3A` alongside `Build now.`), or when appending Lesson `N+1` via Path B.
+3. **Merged Plan + Intake Gate (Hard Stop):**
+   Inspect the source just enough to show a concise **Proposed Lesson Outline + verified output path**, then collect preferences (never ask more than 3 questions total):
+   - **If the host provides a native interactive selection tool** (e.g., `AskUserQuestion` or an equivalent multiple-choice picker): present the 3 questions below (in one multi-question picker if supported, or sequentially) with the default option **first** so the user can pick with arrow keys/click + Enter:
+     1. **Depth:** `Builder (Recommended — Default)` · `First-Principles` · `Senior / Paper-Speed`
+     2. **Theme:** `Editorial Paper (Recommended — Default)` · `Dark Lab` · `Compact Reference`
+     3. **Action:** `Build now with this outline (Recommended)` · `Adjust focus or lesson list first` *(lets user add a short note)*
+   - **If NOT available (text-only host fallback):** Output one single compact numbered card (`reply go for defaults, or e.g. 1B`) instead of 3 separate back-and-forth messages, and **STOP**:
+     ```text
+     Before I build — reply `go` for defaults (`2A`), or pick e.g. `1B`:
+     1. Depth: `1` First-Principles · `2` Builder (default) · `3` Senior / Paper-Speed
+     2. Theme: `A` Editorial Paper (default) · `B` Dark Lab · `C` Compact Reference
+     3. Optional focus: (e.g., "I know Rust, skip Python basics" or "prep me for my first PR")
+     ```
+   **Bypass rule:** Skip the interactive questions and scaffold immediately if the user explicitly wrote `Build now.`, `skip plan`, `default` (or a code like `1B` / `3A` alongside `Build now.`), or when appending Lesson `N+1` via Path B.
 4. **No External UI/UX Skill Rule:** Do **not** invoke external third-party UI/UX skills by default. Only honor an explicit user request to override styling, and preserve the 5-beat pedagogy, WCAG AA contrast, and readability.
 
 ---
