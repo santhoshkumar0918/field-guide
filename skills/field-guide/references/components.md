@@ -140,3 +140,31 @@ Hydration-safe persistence hook:
 - Initializes state with deterministic empty defaults (`completedSlugs: []`, `checkpoints: {}`, `mounted: false`) during SSR and initial client render.
 - Reads `localStorage` under a studio-scoped key (e.g., `field-guide:<studio-slug>:v1`) inside `useEffect`, setting `mounted: true`.
 - Stores **only** non-sensitive learning progress (completed lesson slugs and checkpoint state). Never store PII, tokens, or raw source payloads.
+
+---
+
+## 7. Routing & Next.js 15/16 Contract
+
+All internal lesson routing must obey these invariants to prevent runtime 404s after `next build`:
+
+- **Exact Route Path:** Always place the dynamic lesson route at `src/app/lessons/[slug]/page.tsx` (plural `lessons/`, dynamic segment named `slug`—never `lesson/` or `[id]`).
+- **Async `params` Signature:** In Next.js 15/16 App Router, `params` is a `Promise`:
+  ```ts
+  interface LessonPageProps {
+    params: Promise<{ slug: string }>;
+  }
+
+  export async function generateMetadata({ params }: LessonPageProps) {
+    const { slug } = await params;
+    // ...
+  }
+
+  export default async function LessonPage({ params }: LessonPageProps) {
+    const { slug } = await params;
+    // ...
+  }
+  ```
+- **Static Params Export:** Export `generateStaticParams()` in `src/app/lessons/[slug]/page.tsx` returning `LESSON_REGISTRY.map((entry) => ({ slug: entry.meta.slug }))`.
+- **Single Source of Truth (`lessonHref`):** Export `lessonHref(slug: string)` returning `` `/lessons/${slug}` `` from `src/lessons/registry.ts`. All Syllabus cards, Sidebar links, Prev/Next buttons, and `GlossaryDrawer` "Jump to lesson" links **must** call `lessonHref(...)`—never hand-type `/lessons/...` URL strings.
+- **Branded `not-found.tsx`:** Create `src/app/not-found.tsx` styled with the studio's `--fg-bg`, `--fg-ink`, `--fg-surface`, `--fg-border`, and `--fg-accent` tokens and a link back to `/`.
+- **Glossary Slug Integrity:** Any `lessonSlug` (or `relatedLessonSlug`) in `src/data/glossary.ts` used for "Jump to lesson" links must match an existing `meta.slug` in `src/lessons/registry.ts` (prefer deriving a `LessonSlug` union type from the registry).

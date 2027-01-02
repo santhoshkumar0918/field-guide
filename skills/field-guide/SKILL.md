@@ -39,14 +39,16 @@ Accept one or more of the following sources:
 
 ## Step 0 — Safety & Mode Gate
 
-Before inspecting large sources or creating files, confirm only the missing items below (never ask unnecessary questions):
+Before inspecting large sources or creating files, validate the target path and execution mode:
 
-1. **Target output path (mandatory containment):** Must be **outside** any active Git repository (for example `../_<topic>-field-guide` or `~/learning/<topic>-guide`). Never scaffold inside the user's source repo.
-2. **Execution mode:**
-   - **Plan First** — Inspect sources, propose a concise syllabus (lesson titles, interactive toy labs, glossary scope), and wait for approval before scaffolding. **Default when onboarding onto a large or unfamiliar codebase.**
-   - **Build Now** — Proceed directly from extraction to scaffolding, implementation, and verification. Use when the user explicitly requests immediate build or when appending Lesson `N+1` to an existing studio.
-
-If the user has not specified an output path, propose a sibling path outside the active `.git` root and ask for confirmation in one short turn.
+1. **Target output path (mandatory containment):**
+   - Must be **outside** any active Git repository (for example `../_<topic>-field-guide` or `~/learning/<topic>-guide`).
+   - **Never** scaffold into `.` if `.` is non-empty or inside an active `.git` repository.
+   - **Never** scaffold into `.agents/`, `.claude/`, `.cursor/`, `.gemini/`, or any skill directory, and **never** overwrite an unrelated directory matching the skill name (`field-guide`) unless the user explicitly confirmed that exact path.
+   - If the target path is missing or ambiguous (such as `in .` or a skill-chip name), default to `../_<topic>-field-guide` (or `./studio` when inside an empty wrapper folder outside `.git`) and confirm it in your plan.
+2. **Execution mode (Hard Stop on Plan First):**
+   - **Plan First (Default)** — Inspect the source material, propose a concise syllabus (confirmed output path, lesson titles/slugs, interactive toy labs, and glossary scope), and **STOP**. Unless the user explicitly wrote `Build now.`, `skip plan`, or `default`, you **MUST wait for the user's reply** before running `create-next-app`, `bun add`, or creating any studio files.
+   - **Build Now** — Proceed directly from extraction to scaffolding, implementation, and verification only when the user explicitly wrote `Build now.`, `skip plan`, or `default`, or when appending Lesson `N+1` via Path B.
 
 ---
 
@@ -63,6 +65,8 @@ If the user has not specified an output path, propose a sibling path outside the
 ---
 
 ## Step 2 — Load References & Scaffold
+
+**Gate Check:** Confirm the user explicitly approved your proposed plan (or explicitly wrote `Build now.`, `skip plan`, or `default`, or you are appending Lesson `N+1` via Path B). If not, **STOP** and present the plan for approval before running any scaffold command.
 
 Read the three core specifications before writing application code:
 - [references/pedagogy.md](references/pedagogy.md) — 5-beat lesson rhythm, first-principles pacing, Socratic rules.
@@ -96,6 +100,7 @@ Seed the studio foundation from the bundled templates:
 - Copy [assets/globals.template.css](assets/globals.template.css) into `src/app/globals.css`.
 - Copy [assets/types.template.ts](assets/types.template.ts) into `src/lib/types.ts`.
 - Copy [assets/registry.template.ts](assets/registry.template.ts) into `src/lessons/registry.ts`.
+- Seed `src/app/lessons/[slug]/page.tsx` from [assets/lesson-page.template.tsx](assets/lesson-page.template.tsx) (Next.js 15/16 async `await params` + `generateStaticParams()`).
 
 Do **not** install extra UI kits, analytics, backend ORMs, auth packages, or external font CDNs.
 
@@ -114,7 +119,7 @@ Do **not** install extra UI kits, analytics, backend ORMs, auth packages, or ext
    - Beat 3: Interactive Toy Labs (2–3 real `framer-motion` interactive controls: sliders, steppers, state toggles, calculators, or failure simulators).
    - Beat 4: Code / Equation Lens (`CodeLens` with verified snippets or worked derivations and clickable line annotations).
    - Beat 5: Socratic Checkpoint (`SocraticCheck` with attempt-first selection, 2–3 progressive hints, devil's-advocate prompt, and `localStorage` completion).
-5. **Routing (`src/app/page.tsx` & `src/app/lessons/[slug]/page.tsx`):** Overview page listing syllabus progress + dynamic lesson route backed by `src/lessons/registry.ts`.
+5. **Routing (`src/app/page.tsx`, `src/app/lessons/[slug]/page.tsx`, `src/app/not-found.tsx`):** Overview page listing syllabus progress, dynamic lesson route using `await params` + `generateStaticParams()` + `lessonHref(...)` from `src/lessons/registry.ts`, and a branded `not-found.tsx` page matching the studio's CSS variables.
 
 ### Path B: Fast Path — Appending Lesson `N+1` to an Existing Studio
 
@@ -129,7 +134,7 @@ When the user already has a Field Guide studio and asks to add a lesson (e.g., a
 
 ## Step 4 — Verify & Hand Off
 
-Run all checks inside `<studio-dir>` and fix every error before reporting completion:
+`bun run build` alone is **NOT** sufficient. Run every check inside `<studio-dir>` and fix all errors before reporting completion:
 
 1. **Static & Build Checks:**
    ```bash
@@ -137,12 +142,18 @@ Run all checks inside `<studio-dir>` and fix every error before reporting comple
    # or npm equivalents: npm run lint && npx tsc --noEmit && npm run build
    ```
 2. **SSR & Hydration Guard:** Confirm `localStorage` is read/written **only** inside `useEffect` with a `mounted` state guard so initial server and client renders match with zero hydration warnings.
-3. **Read-Only Security Audit:** Run [scripts/check-studio.sh](scripts/check-studio.sh) against `<studio-dir>`:
+3. **Read-Only Security & Route Contract Audit:** Run [scripts/check-studio.sh](scripts/check-studio.sh) against `<studio-dir>`:
    ```bash
    bash <path-to-skill>/scripts/check-studio.sh <studio-dir>
    ```
-4. **Source Repo Integrity:** If a local source repository was studied, run `git status` inside that source repository to confirm zero tracked or untracked modifications.
-5. **Hand Off Cleanly:** Do **not** leave a background `next dev` process running. Report the verified build/audit results and print the single launch command:
+4. **Mandatory Runtime Route Smoke Test:** Start the production server briefly, verify every route returns the expected HTTP status, and stop the server cleanly afterward:
+   - Start `bun run start --port 3001` in the background (or run `check-studio.sh <studio-dir> --url http://localhost:3001`).
+   - Verify `/` and **every** `/lessons/<slug>` defined in `src/lessons/registry.ts` return HTTP `200`.
+   - Verify `/lessons/does-not-exist` returns HTTP `404` and renders your branded `src/app/not-found.tsx`.
+   - Cleanly stop the background server process (never leave it running).
+   - Include the exact `URL -> HTTP status` table in your final reply.
+5. **Source Repo Integrity:** If a local source repository was studied, run `git status` inside that source repository to confirm zero tracked or untracked modifications.
+6. **Hand Off Cleanly:** Report the verified build, audit, and HTTP status table, then print the single launch command:
    ```bash
    cd <studio-dir> && bun run dev --port 3001
    ```
