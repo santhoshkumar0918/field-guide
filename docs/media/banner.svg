@@ -33,7 +33,7 @@
   <g transform="translate(72, 263)">
     <circle cx="5" cy="-4" r="4" fill="#1D4ED8"/>
     <text x="18" y="0" fill="#57534E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" letter-spacing="0.04em">
-      agentskills.io · v0.1.0 · Zero Backend · Next.js App Router
+      agentskills.io · v0.2.0 · Zero Backend · Next.js App Router
     </text>
   </g>
 </svg>

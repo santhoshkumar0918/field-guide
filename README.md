@@ -72,11 +72,28 @@ Field Guide is not limited to codebases. Point it at **any** technical source yo
 | **RFC / Spec** | [RFC 9110 — HTTP Semantics](https://datatracker.ietf.org/doc/rfc9110/) | `Use field-guide to turn ./rfc9110.txt into a learning studio in ./studio.` |
 | **Official Docs** | [The Rust Book — Ownership](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html) | `Use field-guide to build a learning studio from ./rust-ownership.md and ./notes.md in ./studio.` |
 | **Current Chat** | Your active session & doubts | `Use field-guide to turn the concepts and doubts from this chat into ./studio.` |
+| **PR / Diff** | Any GitHub PR or commit range | `Use field-guide to explain PR #42 on this repo into ../_pr42-studio.` |
 | **Add Lesson N+1** | An existing Field Guide studio | `Use field-guide to add Lesson 03 covering ./notes-part3.md to ./studio.` |
 
 > **Tip for direct URLs (YouTube, arXiv, Docs):** If your agent has a web-fetch or transcript tool enabled, you can paste a URL directly (for example, `Use field-guide to build a learning studio from https://arxiv.org/abs/1706.03762 in ./studio.`). Because many coding agents cannot fetch raw YouTube videos reliably, exporting the transcript or saving the PDF locally ensures the studio is built strictly from verified source text.
 
-> **Skip the plan step:** By default, Field Guide asks for a quick plan approval on large inputs. Append `Build now.` to any prompt above to scaffold immediately.
+> **Skip the plan step:** By default, Field Guide asks for a quick plan + intake reply on large inputs. Append `Build now.` to any prompt above to scaffold immediately.
+
+---
+
+## Single-Turn Intake (`2A`) & 3 Editorial Themes
+
+After inspecting your source, Field Guide presents its proposed lesson outline alongside one compact 3-line intake card (never a multi-turn wizard):
+
+```text
+Before I build — tweak anything or reply `go` for defaults (`2A`):
+- Depth: `1` First-Principles · `2` Builder (default) · `3` Senior / Paper-Speed
+- Theme: `A` Editorial Paper (default) · `B` Dark Lab · `C` Compact Reference
+- Optional focus: (e.g., "I know Rust, skip Python basics" or "prep me for my first PR")
+```
+
+- **3 Token-Locked Themes (`data-theme`):** Switch anytime via the sidebar pill between **Editorial Paper** (`#FAF9F6`), **Dark Lab** (`#0B0F17`), and **Compact Reference** (`#FFFFFF`, `82ch` measure, sans-first headings).
+- **High-Leverage Studio Primitives:** Every lesson includes a **"Break It" failure-mode lab**, `Copy Follow-Up Prompt` buttons on `CodeLens` / `MermaidDiagram` / `SocraticCheck` (zero backend), on-demand `KaTeX` (`trust: false`) for math-heavy sources, optional read-only `.field-guide-profile.json`, and optional static export (`output: "export"` to `out/`).
 
 ---
 
@@ -106,9 +123,9 @@ Beat 5: Socratic Checkpoint           ──▶ Attempt-first quiz, progressive 
 
 Supporting specifications live inside `skills/field-guide/references/` and load via progressive disclosure only when needed:
 - [references/pedagogy.md](skills/field-guide/references/pedagogy.md) — 5-beat pacing and Socratic rules
-- [references/design-system.md](skills/field-guide/references/design-system.md) — 60-30-10 tokens (`#FAF9F6` / `#F2F0EA` / `#0F172A` / `#1D4ED8`), typography, layout, accessibility
-- [references/components.md](skills/field-guide/references/components.md) — Typed React contracts for `LessonShell`, `MermaidDiagram`, `CodeLens`, `SocraticCheck`, `GlossaryDrawer`, and `Term`
-- [references/security-rules.md](skills/field-guide/references/security-rules.md) — Untrusted-input fencing, secret exclusions, and strict Mermaid XSS rules
+- [references/design-system.md](skills/field-guide/references/design-system.md) — 3 token-locked themes (`paper`, `dark-lab`, `compact`), typography, layout, accessibility
+- [references/components.md](skills/field-guide/references/components.md) — Contracts for `LessonShell`, `MermaidDiagram`, `CodeLens`, `SocraticCheck`, `CopyPromptButton`, `MathBlock`, `GlossaryDrawer`, and Next.js 15/16 routing
+- [references/security-rules.md](skills/field-guide/references/security-rules.md) — Untrusted-input fencing, secret exclusions, strict Mermaid and KaTeX XSS rules
 
 ---
 
@@ -119,7 +136,7 @@ Field Guide treats every studied repository, transcript, comment, and document a
 | What it reads | What it writes | What it will NEVER do |
 | :--- | :--- | :--- |
 | Requested source files, transcripts, docs, or chat context | A standalone Next.js studio **outside** any active `.git` repo (`--disable-git`) | Read `.env*`, `*.pem`, `*.key`, `~/.ssh`, or cloud credentials |
-| Existing studio `registry.ts` and `glossary.ts` when appending Lesson `N+1` | Only `framer-motion`, `lucide-react`, and `mermaid` as added runtime deps | Mutate your source repo, use Mermaid `securityLevel: "loose"`, or run `eval` / remote shell scripts |
+| Existing studio `registry.ts` and `glossary.ts` when appending Lesson `N+1`, or optional `.field-guide-profile.json` | `framer-motion`, `lucide-react`, `mermaid` (plus `katex` only when equations exist) | Mutate your source repo, use Mermaid `securityLevel: "loose"`, `KaTeX` `trust: true`, or run `eval` |
 
 ---
 
@@ -135,8 +152,8 @@ field-guide/
 │   ├── assets/                  # Tailwind v4 theme, TypeScript types, registry template
 │   └── scripts/check-studio.sh  # Read-only post-build studio auditor
 ├── evals/
-│   ├── trigger-evals.json       # 20 trigger accuracy cases (10 positive / 10 negative)
-│   └── adversarial-evals.json   # 6 prompt-injection, traversal, and exfiltration tests
+│   ├── trigger-evals.json       # 21 trigger accuracy cases (11 positive / 10 negative)
+│   └── adversarial-evals.json   # 8 prompt-injection, traversal, XSS, and exfiltration tests
 └── scripts/
     └── validate-skill.mjs       # Zero-dependency Node/Bun skill & hygiene validator
 ```

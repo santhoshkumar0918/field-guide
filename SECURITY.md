@@ -19,8 +19,8 @@ Field Guide converts untrusted external material—cloned repositories, READMEs,
 - **Never** modify, commit to, or scaffold inside an active source Git repository.
 - **Never** inspect or copy `.env*`, `*.pem`, `*.key`, `*.p12`, `~/.ssh`, `~/.aws`, `~/.gnupg`, browser profiles, or credential files.
 - **Never** embed personal home-directory paths, API keys, or private tokens in generated code or documentation.
-- **Never** install runtime dependencies beyond Next.js/React/Tailwind, `framer-motion`, `lucide-react`, and `mermaid`.
-- **Never** configure Mermaid with `securityLevel: "loose"` or render untrusted input with `dangerouslySetInnerHTML`.
+- **Never** install runtime dependencies beyond Next.js/React/Tailwind, `framer-motion`, `lucide-react`, `mermaid` (plus `katex` on-demand only for math-heavy sources).
+- **Never** configure Mermaid with `securityLevel: "loose"`, configure KaTeX with `trust: true`, or render untrusted input with `dangerouslySetInnerHTML`.
 - **Never** execute `eval()`, `new Function()`, `child_process`, or outbound network telemetry inside the generated studio.
 - **Never** store secrets, credentials, or raw source files in `localStorage`.
 
