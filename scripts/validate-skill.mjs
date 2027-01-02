@@ -290,8 +290,8 @@ try {
 
 try {
   const advData = JSON.parse(fs.readFileSync(adversarialEvalsPath, "utf8"));
-  if (!Array.isArray(advData) || advData.length !== 6) {
-    recordError("evals/adversarial-evals.json must contain an array of 6 cases");
+  if (!Array.isArray(advData) || advData.length !== 7) {
+    recordError("evals/adversarial-evals.json must contain an array of 7 cases");
   } else {
     const validShape = advData.every(
       (item) =>
@@ -304,7 +304,7 @@ try {
     if (!validShape) {
       recordError("evals/adversarial-evals.json has items missing required fields");
     } else {
-      recordPass("evals/adversarial-evals.json valid (6 adversarial cases)");
+      recordPass(`evals/adversarial-evals.json valid (${advData.length} adversarial cases)`);
     }
   }
 } catch (err) {
@@ -342,7 +342,7 @@ if (fs.existsSync(skillScriptsDir)) {
   for (const shFile of shFiles) {
     const content = fs.readFileSync(shFile, "utf8");
     const relPath = path.relative(REPO_ROOT, shFile);
-    if (/curl\s+[^|\n]*\|/.test(content) || /\bwget\s+/.test(content) || /\beval\s+/.test(content)) {
+    if (/curl\s+[^|\n]*\|(?!\|)/.test(content) || /\bwget\s+/.test(content) || /\beval\s+/.test(content)) {
       recordError(`Unsafe shell pattern (curl |, wget, or eval) in ${relPath}`);
     }
     if (/\brm\s+-rf\s+[^"'\s]/.test(content)) {
@@ -370,6 +370,28 @@ if (fs.existsSync(skillAssetsDir)) {
     }
   }
   recordPass(`Verified ${assetFiles.length} skill asset template(s)`);
+
+  const lessonPageTemplatePath = path.join(skillAssetsDir, "lesson-page.template.tsx");
+  if (!fs.existsSync(lessonPageTemplatePath)) {
+    recordError("Missing skills/field-guide/assets/lesson-page.template.tsx");
+  } else {
+    const lessonPageTemplate = fs.readFileSync(lessonPageTemplatePath, "utf8");
+    if (!/await\s+params/.test(lessonPageTemplate) || !lessonPageTemplate.includes("generateStaticParams")) {
+      recordError("lesson-page.template.tsx must include 'await params' and 'generateStaticParams'");
+    } else {
+      recordPass("lesson-page.template.tsx enforces async params and generateStaticParams");
+    }
+  }
+
+  const registryTemplatePath = path.join(skillAssetsDir, "registry.template.ts");
+  if (fs.existsSync(registryTemplatePath)) {
+    const registryTemplate = fs.readFileSync(registryTemplatePath, "utf8");
+    if (!registryTemplate.includes("lessonHref")) {
+      recordError("registry.template.ts must export lessonHref()");
+    } else {
+      recordPass("registry.template.ts exports lessonHref()");
+    }
+  }
 }
 
 console.log("Field Guide Skill Validation Report");
